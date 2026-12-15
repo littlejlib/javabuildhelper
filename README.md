@@ -26,7 +26,7 @@ No memory or no toolchain for a native build on your machine? Build the library 
 
 ## Status
 
-Early (0.1). Tested on Windows 11 x64 (launcher and native library) and Linux (WSL Ubuntu: the jar, its tests, and `javabuildhelper build` producing a 16 MB library with GraalVM 25.4 in 4m24s); the test workflow runs the same tests on GitHub's Windows, Linux and macOS runners. The native library runs on Windows only, because jr runs native libraries on Windows only so far; elsewhere jr runs the jar.
+Early (0.1). Tested on Windows 11 x64 (the launcher with its native library, which was built on a GitHub runner: every verb, install, uninstall, self-update, the Claude Code wiring), on GitHub's Windows and Linux runners (tests, verbs, and each OS's own launcher), and on Linux in WSL (tests, verbs, and a native build). The macOS binary is built and released but has not run yet: GitHub had no macOS runner free on 2026-12-15. The native library runs on Windows only, because jr runs native libraries on Windows only so far; elsewhere jr runs the jar.
 
 ## Build
 
