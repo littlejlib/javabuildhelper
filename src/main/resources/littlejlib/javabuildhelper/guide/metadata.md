@@ -18,6 +18,8 @@ Only annotate what native-image cannot work out itself: a class or member looked
 
 The tracing agent (`java -agentlib:native-image-agent=config-output-dir=<dir> -jar app.jar`, on GraalVM's `java`) is a candidate finder: it lists accesses that really happened. Use its output as findings, not as the shipped file: it holds JDK internals, misses paths that did not run, and goes stale.
 
+An app that needs a login or a device session (a messenger linked to a phone) can feed the agent without a second login (2026-12-15): stop its jr launcher, copy the shaded jar somewhere else (a later build would replace the one in `target`), and run that copy on GraalVM's `javaw` with `-agentlib:native-image-agent=config-merge-dir=<dir>,config-write-period-secs=120,config-write-initial-delay-secs=60` plus the app's own vmArgs and the same user home. The app keeps its device and session, and the periodic write keeps the findings even when the process is killed rather than exited. This is the local step before a runner builds the library (guide ci).
+
 ## pom
 
 ```xml
