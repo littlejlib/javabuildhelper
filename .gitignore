@@ -1,0 +1,16 @@
+prp/
+.claude/
+CLAUDE.md
+target/
+build/
+shade/
+dist/
+credentials.json
+*.key
+*.pem
+*.p12
+*.log
+*.jar
+*.dll
+*.so
+*.dylib

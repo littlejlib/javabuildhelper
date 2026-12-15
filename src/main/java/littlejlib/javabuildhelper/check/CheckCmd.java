@@ -1,0 +1,47 @@
+package littlejlib.javabuildhelper.check;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
+
+@Command(name = "check", mixinStandardHelpOptions = true,
+        description = "Check a project (the folder holding its pom.xml) against the convention: the native, jrexe and jrnative profiles, the jr_main entry, app code that assumes a standalone exe, and the built library. Exit 1 when a RULE is broken.")
+public class CheckCmd implements Callable<Integer> {
+
+    @Parameters(arity = "0..1", paramLabel = "<dir>", description = "The project folder (default: the current folder).")
+    Path dir;
+
+    @Option(names = "--json", description = "Findings as JSON.")
+    boolean json;
+
+    @Override
+    public Integer call() throws Exception {
+        var project = (dir == null ? Path.of("") : dir).toAbsolutePath().normalize();
+        var pomFile = project.resolve("pom.xml");
+        if (!Files.isRegularFile(pomFile)) {
+            System.err.println("no pom.xml in " + project + " (a multi-module project: pass the module folder)");
+            return 2;
+        }
+        var pom = Pom.read(pomFile);
+        var findings = new ArrayList<Finding>(PomRules.check(pom));
+        var nativeProfile = pom.profile("native");
+        if (nativeProfile != null) {
+            var nmp = Pom.plugin(nativeProfile, "native-maven-plugin");
+            findings.addAll(EntryRules.check(project, nmp != null && nmp.contains("<sharedLibrary>true</sharedLibrary>")));
+            findings.addAll(CodeRules.check(project));
+            findings.addAll(LibraryRules.check(project, pom));
+        }
+        var rules = findings.stream().filter(f -> f.level() == Level.RULE).count();
+        var warns = findings.stream().filter(f -> f.level() == Level.WARN).count();
+        littlejlib.javabuildhelper.journal.Journal.record("check", project.getFileName() + ": " + rules + " rule(s), " + warns + " warning(s)",
+                java.util.Map.of("project", project.toString(), "rules", rules, "warnings", warns));
+        if (json) System.out.println(Report.json(pomFile, findings));
+        else Report.text(pomFile, findings);
+        return rules > 0 ? 1 : 0;
+    }
+}

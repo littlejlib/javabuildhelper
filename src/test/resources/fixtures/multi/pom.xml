@@ -1,0 +1,6 @@
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>io.github.acme</groupId><artifactId>acme-tools</artifactId><version>1.0</version><packaging>pom</packaging>
+  <properties><jr.plugin.version>1.10.0</jr.plugin.version></properties>
+  <modules><module>app</module></modules>
+</project>

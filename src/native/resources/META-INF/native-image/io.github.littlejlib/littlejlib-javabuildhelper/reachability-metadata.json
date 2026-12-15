@@ -1,0 +1,6 @@
+{
+  "resources": [
+    { "glob": "littlejlib/javabuildhelper/guide/*.md" },
+    { "glob": "littlejlib/javabuildhelper/version.txt" }
+  ]
+}

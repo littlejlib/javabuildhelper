@@ -1,0 +1,31 @@
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>io.github.acme</groupId><artifactId>acme-billing</artifactId><version>1.0</version>
+  <profiles>
+    <profile>
+      <id>native</id>
+      <build><plugins>
+        <plugin>
+          <groupId>org.graalvm.buildtools</groupId>
+          <artifactId>native-maven-plugin</artifactId>
+          <version>1.1.18</version>
+          <configuration>
+            <imageName>billing</imageName>
+            <mainClass>acme.billing.Main</mainClass>
+            <metadataRepository><enabled>true</enabled></metadataRepository>
+            <buildArgs><buildArg>-O2</buildArg></buildArgs>
+          </configuration>
+        </plugin>
+      </plugins></build>
+    </profile>
+    <profile>
+      <id>jrexe</id>
+      <build><plugins><plugin>
+        <groupId>io.github.jarrunner</groupId>
+        <artifactId>jr-maven-plugin</artifactId>
+        <version>1.6.0</version>
+        <configuration><jvmMode>dll</jvmMode><jar>${project.build.directory}/${project.build.finalName}.jar</jar></configuration>
+      </plugin></plugins></build>
+    </profile>
+  </profiles>
+</project>
