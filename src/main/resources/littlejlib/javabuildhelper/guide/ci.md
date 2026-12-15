@@ -70,7 +70,7 @@ jobs:
       - name: build the native library
         shell: cmd
         run: |
-          native-image --version | findstr /R /C:"native-image 25\.[4-9]" || (echo GraalVM older than 25.4: the 25.0 line is never used, see javabuildhelper guide env & exit /b 1)
+          native-image --version | findstr /R /C:"Oracle GraalVM 25\.[4-9]" /C:"Oracle GraalVM 2[6-9]\." || (echo GraalVM older than 25.4: the 25.0 line is never used, see javabuildhelper guide env & exit /b 1)
           call mvn -B -ntp -Pnative -DskipTests -Dnative.optimization=${{ inputs.optimization }} package
       - uses: actions/upload-artifact@v5
         with:
