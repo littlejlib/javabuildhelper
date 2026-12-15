@@ -55,12 +55,13 @@ jobs:
       - name: build the native library
         shell: cmd
         run: |
-          native-image --version
-          mvn -B -ntp -Pnative -DskipTests -Dnative.optimization=${{ inputs.optimization }} package
+          call native-image --version
+          call mvn -B -ntp -Pnative -DskipTests -Dnative.optimization=${{ inputs.optimization }} package
       - uses: actions/upload-artifact@v5
         with:
           name: native-library
           path: target/*.dll
+          if-no-files-found: error
           retention-days: 1
 ```
 
@@ -74,6 +75,7 @@ gh run download $(gh run list --workflow native-library.yml --limit 1 --json dat
 
 5. Then locally, as after `javabuildhelper build`: the launcher (`mvn -Djrexe -Djrnative -Djr.nativeVerify=none package`), the local download loop and every path (guide test). The launcher needs no GraalVM and little RAM.
 
+- In a `shell: cmd` step every `.cmd` (`native-image`, `mvn`) is started with `call`: without it cmd hands control to the first one and never comes back, so the step "succeeds" in 0 seconds having built nothing (2026-12-15). `if-no-files-found: error` makes such an empty run fail loudly.
 - The runner's GraalVM is the one `setup-graalvm` resolves for Java 25: read the `native-image --version` line in the log, and for a JavaFX app check the StaticFX pairing (guide javafx).
 - A public repository's runner minutes are free; a private repository's count against the organisation's monthly quota: check it before dispatching.
 - `-O2` on a runner took about 3 minutes for a large app's build step (2026-12-02); the job adds GraalVM setup and the upload.

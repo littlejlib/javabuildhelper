@@ -16,7 +16,13 @@ Machine-specific notes (folders, accounts) stay out of the tool: list them in `~
 
 ## Install
 
-Windows: download `javabuildhelper.exe` from the [latest release](https://github.com/littlejlib/javabuildhelper/releases/latest) and run `javabuildhelper.exe install`. Update with `javabuildhelper update`. Elsewhere, run the jar with Java 25: `java -jar javabuildhelper.jar`.
+- Windows: `curl.exe -fLo javabuildhelper.exe https://github.com/littlejlib/javabuildhelper/releases/latest/download/javabuildhelper.exe`, then `.\javabuildhelper.exe install` (a per-user install, first on the user PATH; no administrator rights).
+- macOS: `curl -fLo /tmp/javabuildhelper https://github.com/littlejlib/javabuildhelper/releases/latest/download/javabuildhelper-macos-universal && chmod +x /tmp/javabuildhelper && /tmp/javabuildhelper install` (copies it to `~/.local/bin`).
+- Linux: the same with `javabuildhelper-linux-$(uname -m)`.
+
+`install` also makes Claude Code aware of the tool: it writes `javabuildhelper.md` into Claude Code's config folder (`CLAUDE_CONFIG_DIR`, else `~/.claude`) and imports it from `CLAUDE.md`, so new sessions run `javabuildhelper` first (`--no-claude` skips that; `javabuildhelper claude --remove` and `uninstall` undo it). Update with `javabuildhelper update`. The launchers need Java 25 for the jar; jr offers to download one when none is found. Without a launcher: `java -jar javabuildhelper.jar`.
+
+No memory or no toolchain for a native build on your machine? Build the library on a GitHub runner: `javabuildhelper guide ci` has the workflow and the three commands.
 
 ## Status
 

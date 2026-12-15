@@ -25,10 +25,11 @@ jobs:
       - name: build the native library
         shell: cmd
         run: |
-          native-image --version
-          mvn -B -ntp -Pnative -DskipTests -Dnative.optimization=${{ inputs.optimization }} package
+          call native-image --version
+          call mvn -B -ntp -Pnative -DskipTests -Dnative.optimization=${{ inputs.optimization }} package
       - uses: actions/upload-artifact@v5
         with:
           name: native-library
           path: target/*.dll
+          if-no-files-found: error
           retention-days: 1
