@@ -1,7 +1,8 @@
 {
   "resources": [
     { "glob": "littlejlib/javabuildhelper/guide/*.md" },
-    { "glob": "littlejlib/javabuildhelper/version.txt" }
+    { "glob": "littlejlib/javabuildhelper/version.txt" },
+    { "glob": "littlejlib/javabuildhelper/claude-code-memory.md" }
   ],
   "foreign": {
     "downcalls": [

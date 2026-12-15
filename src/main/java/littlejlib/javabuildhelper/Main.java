@@ -10,6 +10,7 @@ import littlejlib.javabuildhelper.journal.Journal;
 import littlejlib.javabuildhelper.journal.JournalCmd;
 import littlejlib.javabuildhelper.journal.LearnedCmd;
 import littlejlib.javabuildhelper.measure.MeasureCmd;
+import littlejlib.javabuildhelper.self.ClaudeCmd;
 import littlejlib.javabuildhelper.self.InstallCmd;
 import littlejlib.javabuildhelper.self.UninstallCmd;
 import littlejlib.javabuildhelper.self.UpdateCmd;
@@ -21,7 +22,7 @@ import picocli.CommandLine.Command;
         description = "How to build, ship and update a Java app that runs through jr: as a jar, or as a GraalVM native library jr runs in its own process.",
         footer = {"", "Coding agents: run javabuildhelper with no arguments first, then javabuildhelper guide <topic>."},
         subcommands = {GuideCmd.class, CheckCmd.class, EnvCmd.class, BuildCmd.class, MeasureCmd.class,
-                LearnedCmd.class, JournalCmd.class, InstallCmd.class, UpdateCmd.class, UninstallCmd.class})
+                LearnedCmd.class, JournalCmd.class, InstallCmd.class, UpdateCmd.class, UninstallCmd.class, ClaudeCmd.class})
 public class Main implements Callable<Integer> {
 
     public static void main(String[] args) {

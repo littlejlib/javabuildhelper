@@ -39,3 +39,15 @@ jobs:
           $J env || echo "env exit $? (no GraalVM on this runner is expected)"
           $J measure --runs 3 java -version
           $J journal
+      - name: this OS's jr launcher runs the jar it was built with
+        shell: bash
+        run: |
+          mvn -B -ntp -q -Djrexe -DskipTests package
+          case "$RUNNER_OS" in
+            Windows) L=target/jr/javabuildhelper.exe ;;
+            macOS)   L=target/jr/macos/javabuildhelper ;;
+            Linux)   L=target/jr/linux/javabuildhelper-linux-x86_64 ;;
+          esac
+          ls -l "$L"
+          "$L" --version
+          "$L" guide traps | head -1

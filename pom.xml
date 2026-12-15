@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.github.littlejlib</groupId>
     <artifactId>littlejlib-javabuildhelper</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
     <packaging>jar</packaging>
 
     <name>javabuildhelper</name>
@@ -22,6 +22,8 @@
         <main.class>littlejlib.javabuildhelper.Main</main.class>
         <exec.mainClass>${main.class}</exec.mainClass>
         <picocli.version>4.7.7</picocli.version>
+        <!-- jr launchers for every platform: the Windows exe carries the native library, macOS and Linux run the jar -->
+        <jr.platforms>windows,macos,linux</jr.platforms>
     </properties>
 
     <dependencies>

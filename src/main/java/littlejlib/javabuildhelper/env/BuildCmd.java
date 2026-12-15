@@ -41,10 +41,10 @@ public class BuildCmd implements Callable<Integer> {
         var settings = Settings.load();
         var graal = Graal.pick(settings, Graal.all(settings));
         var cc = Toolchain.found(settings);
-        if (graal == null || cc == null) return fail("the toolchain is incomplete: run javabuildhelper env", 1);
+        if (graal == null || cc == null) return fail("the toolchain is incomplete here: run javabuildhelper env, or build the library on a GitHub runner (javabuildhelper guide ci, \"When this machine cannot build\")", 1);
         var free = Memory.freeMb();
         if (free >= 0 && free < Memory.LOW_MB && !force)
-            return fail(free + " MB of RAM free: a native build would make this machine swap. Close something, or pass --force.", 1);
+            return fail(free + " MB of RAM free: a native build would make this machine swap. Build the library on a GitHub runner instead (javabuildhelper guide ci, \"When this machine cannot build\": one workflow, three commands), or free memory, or pass --force. Do not just wait.", 1);
         var lockFile = Settings.file().resolveSibling("build.lock");
         Files.createDirectories(lockFile.getParent());
         try (var channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);

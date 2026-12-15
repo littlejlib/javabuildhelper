@@ -31,7 +31,7 @@ public class EnvCmd implements Callable<Integer> {
         System.out.println(cc == null ? "MISSING  " + Toolchain.missing() : "C      " + cc);
         var free = Memory.freeMb();
         System.out.println("RAM    " + (free < 0 ? "unknown" : free + " MB free")
-                + (free >= 0 && free < Memory.LOW_MB ? "  LOW: a native build will make this machine swap" : ""));
+                + (free >= 0 && free < Memory.LOW_MB ? "  LOW: a native build will make this machine swap; build it on a GitHub runner instead (javabuildhelper guide ci)" : ""));
         return pick != null && cc != null ? 0 : 1;
     }
 }

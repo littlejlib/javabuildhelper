@@ -1,0 +1,34 @@
+# CI AUDIT (javabuildhelper guide ci): purpose = build the GraalVM native library when the developer's machine cannot
+# (too little RAM, no toolchain); the library comes back as a one-day artifact. Trigger = by hand only.
+# Expected: measure the first run and write the minutes here.
+name: native-library
+
+on:
+  workflow_dispatch:
+    inputs:
+      optimization:
+        description: 'native-image optimization: b (quick, for iterating) or 2 (to measure or ship)'
+        default: 'b'
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm
+          cache: maven
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: build the native library
+        shell: cmd
+        run: |
+          native-image --version
+          mvn -B -ntp -Pnative -DskipTests -Dnative.optimization=${{ inputs.optimization }} package
+      - uses: actions/upload-artifact@v5
+        with:
+          name: native-library
+          path: target/*.dll
+          retention-days: 1

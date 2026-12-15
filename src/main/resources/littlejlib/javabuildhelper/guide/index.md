@@ -11,6 +11,7 @@ INSTEAD OF - if you were about to do what is on the left, do what is on the righ
   read a Missing*RegistrationError and guess       guide metadata (exact mode, one annotation where the lookup happens)
   hand-write an update file or a release script    guide release
   put a token in a release script or in the jar    guide private-repos
+  wait for RAM, or ask the user to close apps      build the library on a GitHub runner: guide ci ("When this machine cannot build")
   start a GitHub Actions run to build for here     guide ci: build here; Actions only for a clean-machine proof or a release
   search old notes for how it was done             this tool: the old notes point here now
 
@@ -31,6 +32,7 @@ VERBS (each takes --help)
   learned "<text>"     record a trap and its fix; journal --learned lists those not yet in the guide
   journal              every build, measure, check, crash and learning recorded on this machine
   install, update      put this tool on PATH, move it (and this guide) to the newest release
+  claude               make Claude Code run this tool first (install does it; --remove undoes it)
 
 TOPICS (javabuildhelper guide <topic>)
   decide       whether a native library is worth it for this app: cost against gain
