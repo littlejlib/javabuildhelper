@@ -32,9 +32,11 @@ final class PomRules {
     }
 
     static void jrRules(Pom pom, String jr, List<Finding> out) {
-        if (!pom.text().contains("<jvmMode>dll</jvmMode>"))
+        // A module often takes the plugin's configuration and version from its parent's pluginManagement.
+        if (!pom.text().contains("<jvmMode>dll</jvmMode>") && !pom.parentText().contains("<jvmMode>dll</jvmMode>"))
             out.add(rule("jvmMode dll is missing: on Windows the app runs as a child java.exe, not under its own name", "jrapps"));
         var version = pom.value(jr, "version");
+        if (version == null) version = pom.value(Pom.plugin(pom.parentText(), "jr-maven-plugin"), "version");
         if (Pom.unresolved(version))
             out.add(info("jr-maven-plugin " + version + ": the version comes from a property this check could not resolve; make sure it is 1.9.0 or later", "jrapps"));
         else if (!Pom.atLeast(version, 1, 9))

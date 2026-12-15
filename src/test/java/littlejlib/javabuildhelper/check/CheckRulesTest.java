@@ -52,6 +52,13 @@ class CheckRulesTest {
     }
 
     @Test
+    void aModuleWithItsPluginVersionInTheParentsPluginManagementIsJudgedRightly() throws Exception {
+        var module = PomRules.check(Pom.read(Path.of("src/test/resources/fixtures/managed/app/pom.xml")));
+        assertTrue(module.stream().noneMatch(f -> f.level() == Level.RULE), "jvmMode dll is set in the module: " + module);
+        assertTrue(has(module, Level.WARN, "jr-maven-plugin 1.6.0"), "the version comes from the parent: " + module);
+    }
+
+    @Test
     void versionsCompareNumerically() {
         assertTrue(Pom.atLeast("1.10.0", 1, 9));
         assertTrue(Pom.atLeast("1.9.0", 1, 9));

@@ -38,6 +38,7 @@ class CliTest {
         assertEquals(0, Main.run(new String[] {"check", "src/test/resources/fixtures/convention"}));
         assertEquals(2, Main.run(new String[] {"check", "src/test/resources/fixtures/does-not-exist"}));
         assertEquals(2, Main.run(new String[] {"learned"}));
+        assertEquals(0, Main.run(new String[] {"check", "src/test/resources/fixtures/managed"}), "a multi-module root is checked module by module, without false rules");
     }
 
     @Test

@@ -1,0 +1,10 @@
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>io.github.acme</groupId><artifactId>acme-chat</artifactId><version>1.0</version><packaging>pom</packaging>
+  <modules><module>app</module></modules>
+  <build><pluginManagement><plugins><plugin>
+    <groupId>io.github.jarrunner</groupId>
+    <artifactId>jr-maven-plugin</artifactId>
+    <version>1.6.0</version>
+  </plugin></plugins></pluginManagement></build>
+</project>
