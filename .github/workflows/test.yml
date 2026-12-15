@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: [windows-latest, ubuntu-latest, macos-15]   # macos-latest waited for a runner for 6+ minutes on 2026-12-15
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
