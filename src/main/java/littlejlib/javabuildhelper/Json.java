@@ -42,7 +42,21 @@ public final class Json {
         return m.group(2) != null ? unescape(m.group(2)) : m.group(1);
     }
 
+    /** One pass, left to right: replacing escape by escape would turn the "\\t" of a Windows path into a tab. */
     static String unescape(String s) {
-        return s.replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t").replace("\\\"", "\"").replace("\\\\", "\\");
+        var out = new StringBuilder(s.length());
+        for (var i = 0; i < s.length(); i++) {
+            var c = s.charAt(i);
+            if (c != '\\' || i + 1 == s.length()) { out.append(c); continue; }
+            var n = s.charAt(++i);
+            switch (n) {
+                case 'n' -> out.append('\n');
+                case 'r' -> out.append('\r');
+                case 't' -> out.append('\t');
+                case 'u' -> { out.append((char) Integer.parseInt(s.substring(i + 1, i + 5), 16)); i += 4; }
+                default -> out.append(n);
+            }
+        }
+        return out.toString();
     }
 }

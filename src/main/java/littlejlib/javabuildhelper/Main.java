@@ -32,14 +32,20 @@ public class Main implements Callable<Integer> {
     public static int run(String[] args) {
         var cli = new CommandLine(new Main()).setColorScheme(CommandLine.Help.defaultColorScheme(CommandLine.Help.Ansi.OFF));
         cli.getSubcommands().get("measure").setStopAtPositional(true);   // measure app.exe --version: --version is app.exe's
-        cli.setExecutionExceptionHandler((e, line, parsed) -> {
-            var top = e.getStackTrace().length > 0 ? e.getStackTrace()[0].toString() : "";
-            Journal.record("crash", e + " at " + top, Map.of("args", String.join(" ", Arrays.asList(args)), "exception", e.toString(), "at", top));
-            line.getErr().println("javabuildhelper crashed (journaled; javabuildhelper journal): " + e);
-            e.printStackTrace(line.getErr());
-            return 70;
-        });
-        return cli.execute(args);
+        cli.setExecutionExceptionHandler((e, line, parsed) -> crash(e, args));
+        try {
+            return cli.execute(args);
+        } catch (Throwable t) {   // an Error (a missing native registration, out of memory) never reaches picocli's handler
+            return crash(t, args);
+        }
+    }
+
+    static int crash(Throwable e, String[] args) {
+        var top = e.getStackTrace().length > 0 ? e.getStackTrace()[0].toString() : "";
+        Journal.record("crash", e + " at " + top, Map.of("args", String.join(" ", Arrays.asList(args)), "exception", e.toString(), "at", top));
+        System.err.println("javabuildhelper crashed (journaled; see javabuildhelper journal): " + e);
+        e.printStackTrace();
+        return 70;
     }
 
     @Override

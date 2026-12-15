@@ -26,6 +26,13 @@ class UnitsTest {
     }
 
     @Test
+    void aWindowsPathSurvivesTheJournal() {
+        var path = "C:\\work\\target\\new\\run.exe --version";
+        var json = Json.object(java.util.Map.of("text", path));
+        assertEquals(path, Json.field(json, "text"), "a \\t or \\n inside a path must not become a tab or a newline");
+    }
+
+    @Test
     void settingsQuotedValues() {
         assertEquals(List.of("a", "b c"), Settings.quoted(" ['a', \"b c\"]   # a comment 'x'"));
         assertEquals(List.of("C:\\tools\\env.bat"), Settings.quoted(" 'C:\\tools\\env.bat'"));

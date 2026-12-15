@@ -188,6 +188,7 @@
                                 <buildArg>--exact-reachability-metadata</buildArg>
                                 <buildArg>-H:+ReportExceptionStackTraces</buildArg>
                                 <buildArg>-march=compatibility</buildArg>
+                                <buildArg>--enable-native-access=ALL-UNNAMED</buildArg>
                                 <buildArg>-R:MaxHeapSize=256m</buildArg>
                             </buildArgs>
                         </configuration>

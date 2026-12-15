@@ -1,6 +1,7 @@
 # CI AUDIT (javabuildhelper guide ci): purpose = the clean-machine and other-OS proof of javabuildhelper: its unit and
 # command tests and its verbs on a fresh Windows, Linux and macOS runner. No native build here (proven locally).
-# Trigger = by hand, or a push to a ci-** branch. Expected: 1-2 min per job (estimated 2026-12-15, not yet run).
+# Trigger = by hand, or a push to a ci-** branch. Measured 2026-12-15 (run 49488489940): ubuntu 17 s, macos 21 s, windows
+# 39 s per job; Maven itself 8-16 s. 12 tests and every verb on each OS.
 name: test
 
 on:
@@ -17,8 +18,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
