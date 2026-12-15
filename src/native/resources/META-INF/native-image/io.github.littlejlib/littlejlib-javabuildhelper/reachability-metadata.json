@@ -4,6 +4,9 @@
     { "glob": "littlejlib/javabuildhelper/version.txt" },
     { "glob": "littlejlib/javabuildhelper/claude-code-memory.md" }
   ],
+  "reflection": [
+    { "type": "littlejlib.javabuildhelper.Version", "allDeclaredFields": true, "allDeclaredMethods": true, "allDeclaredConstructors": true }
+  ],
   "foreign": {
     "downcalls": [
       { "returnType": "jint", "parameterTypes": ["void*", "jint", "void*", "void*"] },

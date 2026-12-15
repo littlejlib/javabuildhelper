@@ -1,25 +1,36 @@
 # A jr app whose repository is private
 
-STATUS 2026-12-15: the convention is being decided. Until it is, follow the facts and the rules below, and do not invent a new mechanism per app.
+STATUS 2026-12-15: the convention is decided. jr's part (fetching from a private GitHub release with a token) is planned in jr and NOT built yet. Until it ships, follow "Until jr ships it" below. Never write a new updater of your own.
 
-## Facts (checked 2026-12-15)
+## The convention
 
-- **jr, jr-maven-plugin and jr-apputils have no authentication.** jr's update check, its self-update, a jar `url` source and a native-library `url` are plain unauthenticated HTTPS; jr's `docs/platforms.md` lists "a jar from a private Maven repository" as not done. A launcher cannot fetch anything from a private GitHub release by itself.
-- So the apps that do it today carry their own updater: they read a release's assets through the GitHub API with a bearer token (`GET /repos/<owner>/<repo>/releases/latest`, then the asset's API url with `Accept: application/octet-stream` and redirects off; the 3xx `Location` is a signed storage URL that must be fetched WITHOUT the Authorization header), check a SHA-256 against their own update file, and swap the jar (and sometimes the launcher) themselves.
-- The launcher's only part in that today is running the jar that sits beside it (a relative jar path, nothing downloaded).
-- Two such updaters exist, copied from each other, and they already differ (one swaps only the jar and never its launcher, so a change to the launcher's JVM options never reaches installed copies).
+1. **Two repositories.** The source lives in one private repository. Releases go into a second private repository that holds only builds, never source. One releases repository can serve several apps of the same owner. Reason: GitHub has no permission narrower than "Contents: read" for release files, and that permission also reads source and history. Put the releases somewhere with no source and the token can read only what its holder already has.
+2. **One narrow token.** A fine-grained token, read-only (Contents: read), on the releases repository only, never on the source repository.
+3. **The token sits in the exe's jr config, in plain.** jr-maven-plugin puts it there at build time, reading it from a vault or a file outside the repository: never from the source tree, never into the jar. Do not scramble it: anyone holding the exe can extract any token jr itself can decode. Whoever holds the exe already holds what the token reads, so nothing extra is exposed.
+4. **jr does the fetching**, exactly as for a public app: first-run download of the jar or native library, the update file, `-Xjr:update`, channels, the SHA-256 check. Only the addresses differ (a GitHub form that names the private repository). jr reads the file through the GitHub API with the token, and follows the redirect to GitHub's storage WITHOUT the token. It never sends the token to any other host.
+5. **The app's `update` command is jr-apputils' `Updater`**, which runs `-Xjr:update`. No app carries download, checksum or swap code of its own.
+6. **Plan for a token that stops working.** Anyone who finds a GitHub token can submit it to GitHub, which revokes it. An expired token does the same: every installed copy stops updating, and no update can reach it to fix that. So:
+   - use a token with no expiry (an organisation's owner can lift the default 366-day maximum), or release a new token well before the old one expires;
+   - make sure jr's message on refused access says where to get a fresh exe;
+   - keep that place working (wherever the first install came from).
 
-## Rules that hold whatever the convention becomes
+## What jr offers today, and what is planned
 
-- **A token baked into a distributed jar or exe is readable by anyone who has the file.** XOR or any other encoding that the app itself can undo is obfuscation, not protection. Decide on purpose what that token may read.
-- **Least scope:** a fine-grained token, read-only, one repository. A fine-grained token cannot be limited to release assets, so a token on the SOURCE repository exposes the whole source and its history: release into a separate assets-only repository instead.
-- **An expiry, and a rotation plan that does not depend on the old token still working.** A rotation reaches installed copies only through an update, which the dead token can no longer fetch: copies stuck on an old version with a dead token have happened.
-- **Never** in a public repository, a log, a command line or a release script. Feed it on stdin to whatever writes it; keep it in a gitignored file the build reads; check the built jar does not contain it in clear text; scan the history before every push.
-- **A clean checkout must still build** without the token (the app then simply has no updater), so a new machine or a CI run does not need the secret.
-- **Development builds must not update themselves:** a dev build with a lower version "updates" itself to the last release. Give the app a `--no-update` switch and use it while developing.
-- **Releasing into an empty assets repository fails** ("Repository is empty", HTTP 422) until it has a first commit.
-- **Verify a release by downloading it** with the same credential an installed copy uses.
+- **Today:** jr, jr-maven-plugin and jr-apputils have no authentication. jr's downloads, its update check and its self-update are plain HTTPS without credentials. The only private-app feature is a launcher that runs the jar beside it (`source=path`), with nothing downloaded.
+- **Planned (jr):** private GitHub release sources with the token from the exe's config, the redirect followed without the token, and a plain message on 401, 403 or 404. That includes masking the token wherever jr prints its config (doctor output, logs, error messages), and passing it to curl on macOS and Linux through stdin, never on the command line.
+- **Not planned:** Maven coordinates from a private repository, a server in front of the releases, any per-app updater.
 
-## What is being decided
+## Until jr ships it
 
-Whether jr learns authenticated private sources, or one shared private-repo updater replaces the per-app copies, or private apps move to a distribution that needs no credential on the client (a small server that holds the credential and hands out short-lived download links). This topic will carry the decision and the worked example once it is made.
+- **An app that already has its own private-release updater keeps it, unchanged.** It moves to the convention when jr's part exists. Do not "improve" it in the meantime.
+- **A new private app is installed and updated by hand** (or waits). Do not copy an existing updater into it: the copies already differ from each other, and every copy is one more to remove.
+- `javabuildhelper check` reports the old pattern so it is found when an app moves over: an app's own GitHub API download code, a token file or class in the source tree, and a token in clear anywhere under `src`.
+
+## Rules that hold either way
+
+- **Never** in a public repository, a log, a command line or a release script. Read the token from the vault or a file outside the repository at build time, and scan the history before every push.
+- **The jr config file the plugin keeps beside the exe for review (`<name>.jrc.json`) holds the token.** Never commit it, never put it in a release folder.
+- **A clean checkout must still build** without the token. The build then simply has no private source, so a new machine or a CI run does not need the secret.
+- **A development build must not update itself:** a dev build with a lower version "updates" itself to the last release. Do not run `update` from a dev build, and keep background update checks to a notice.
+- **Releasing into an empty releases repository fails** ("Repository is empty", HTTP 422) until it has a first commit.
+- **Verify a release by downloading it** with the same token an installed copy uses.

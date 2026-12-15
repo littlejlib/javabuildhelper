@@ -27,35 +27,50 @@ Too little free RAM (`javabuildhelper build` refuses under 3 GB; the builder tak
 
 1. Anything that needs this machine happens here first, on the JVM, which is light: run the tracing agent or the app's own paths to gather reachability metadata (for example an app that needs a logged-in session), commit the metadata. The runner only compiles.
 2. Commit and push: the runner builds the pushed commit, never local changes. The workflow below must be on the default branch to be dispatched.
-3. Put this workflow into the app's repository as `.github/workflows/native-library.yml` (Windows shown; jr runs libraries on Windows only so far):
-
-```
 # CI AUDIT (javabuildhelper guide ci): purpose = build the GraalVM native library when the developer's machine cannot
 # (too little RAM, no toolchain); the library comes back as a one-day artifact. Trigger = by hand only.
-# Expected: measure the first run and write the minutes here.
+# Measured 2026-12-15: build step about 2 min at -O2, job about 2.5 min (before the GraalVM 25.4 download was added).
 name: native-library
+
 on:
   workflow_dispatch:
     inputs:
       optimization:
         description: 'native-image optimization: b (quick, for iterating) or 2 (to measure or ship)'
         default: 'b'
+
 jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - uses: graalvm/setup-graalvm@v1
+      - name: cache Oracle GraalVM 25.4 and the Maven repository
+        uses: actions/cache@v4
         with:
-          java-version: '25'
-          distribution: graalvm
-          cache: maven
+          path: |
+            graal
+            ~/.m2/repository
+          key: graalvm-25.4.4.1.1-windows-${{ hashFiles('pom.xml') }}
+          restore-keys: graalvm-25.4.4.1.1-windows-
+      - name: Oracle GraalVM 25.4 (setup-graalvm's java-version 25 installs the 25.0 LTS line, which is never used)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path graal)) {
+            curl.exe -fsSL --retry 10 --retry-all-errors -o graal.zip https://gds.oracle.com/download/graal/25i4/latest/graalvm-jdk-25i4-25_windows-x64_bin.zip
+            New-Item -ItemType Directory -Force graal | Out-Null
+            tar -xf graal.zip -C graal
+            Remove-Item graal.zip
+          }
+          $h = (Get-ChildItem graal -Directory | Select-Object -First 1).FullName
+          "GRAALVM_HOME=$h" >> $env:GITHUB_ENV
+          "JAVA_HOME=$h" >> $env:GITHUB_ENV
+          "$h\bin" >> $env:GITHUB_PATH
       - uses: ilammy/msvc-dev-cmd@v1
       - name: build the native library
         shell: cmd
         run: |
-          call native-image --version
+          native-image --version | findstr /R /C:"native-image 25\.[4-9]" || (echo GraalVM older than 25.4: the 25.0 line is never used, see javabuildhelper guide env & exit /b 1)
           call mvn -B -ntp -Pnative -DskipTests -Dnative.optimization=${{ inputs.optimization }} package
       - uses: actions/upload-artifact@v5
         with:
@@ -63,8 +78,6 @@ jobs:
           path: target/*.dll
           if-no-files-found: error
           retention-days: 1
-```
-
 4. The three commands (from the project folder):
 
 ```
@@ -73,10 +86,10 @@ gh run watch $(gh run list --workflow native-library.yml --limit 1 --json databa
 gh run download $(gh run list --workflow native-library.yml --limit 1 --json databaseId -q ".[0].databaseId") -n native-library -D build/native
 ```
 
-5. Then locally, as after `javabuildhelper build`: the launcher (`mvn -Djrexe -Djrnative -Djr.nativeVerify=none package`), the local download loop and every path (guide test). The launcher needs no GraalVM and little RAM.
+5. **Run what the runner built HERE before anything uses or ships it.** Then, as after `javabuildhelper build`: the launcher (`mvn -Djrexe -Djrnative -Djr.nativeVerify=none package`), the local download loop and every path (guide test). The launcher needs no GraalVM and little RAM.
 
 - In a `shell: cmd` step every `.cmd` (`native-image`, `mvn`) is started with `call`: without it cmd hands control to the first one and never comes back, so the step "succeeds" in 0 seconds having built nothing (2026-12-15). `if-no-files-found: error` makes such an empty run fail loudly.
-- The runner's GraalVM is the one `setup-graalvm` resolves for Java 25: read the `native-image --version` line in the log, and for a JavaFX app check the StaticFX pairing (guide javafx).
+- **Do not use `graalvm/setup-graalvm` with `java-version: '25'` for this:** it installs Oracle GraalVM 25.0.x, the LTS line (2026-12-15: 25.0.4), which this guide never uses. A library built with it died on every command (picocli's reflective lookup of the version provider was not registered there). The workflow above downloads 25.4 from Oracle, caches it, and fails if `native-image --version` reports anything older. For a JavaFX app check the StaticFX pairing too (guide javafx).
 - A public repository's runner minutes are free; a private repository's count against the organisation's monthly quota: check it before dispatching.
 - `-O2` on a runner took about 3 minutes for a large app's build step (2026-12-02); the job adds GraalVM setup and the upload.
 

@@ -11,6 +11,7 @@ INSTEAD OF - if you were about to do what is on the left, do what is on the righ
   read a Missing*RegistrationError and guess       guide metadata (exact mode, one annotation where the lookup happens)
   hand-write an update file or a release script    guide release
   put a token in a release script or in the jar    guide private-repos
+  write an updater for a private GitHub release    guide private-repos: jr fetches it (planned); never a per-app updater
   wait for RAM, or ask the user to close apps      build the library on a GitHub runner: guide ci ("When this machine cannot build")
   start a GitHub Actions run to build for here     guide ci: build here; Actions only for a clean-machine proof or a release
   search old notes for how it was done             this tool: the old notes point here now

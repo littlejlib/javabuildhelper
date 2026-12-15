@@ -26,6 +26,7 @@ Checked 2026-12-15 against the release scripts of about twenty jr apps. There is
 
 - **Only the executables, the jar, the library zip, `SHA256SUMS` and the update file are release assets.** Never an archive or a script for the user to run (guide jrapps).
 - **Build from the commit you tag.** Not from a working tree with other changes in it.
+- **A library built anywhere else (a runner, another machine) is run here, through its launcher, on every verb, before it ships.** Checking its hashes proves only that the download is intact. Version 0.1.1 of a tool was released with a runner-built library that died on every command, because the runner had a different GraalVM (2026-12-15); it was pulled within minutes and fixed in the next release.
 - **Verify by downloading**, not by listing: GitHub has served an asset with HTTP 500 while the API listed it.
 - **Test the update path before the update file goes live:** an installed copy of the previous version updates to the new one, and a copy of the current stable on a beta release still says it is up to date.
 - **A release run on GitHub Actions** is for building in a clean place or on another operating system; a release built here is fine when it is built from the tagged commit (guide ci).
