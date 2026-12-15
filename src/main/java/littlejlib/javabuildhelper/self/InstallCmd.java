@@ -12,7 +12,7 @@ import picocli.CommandLine.Option;
         description = "Install this javabuildhelper for this user, no administrator rights, and make Claude Code aware of it (javabuildhelper claude). Run it from the downloaded executable.",
         footer = {"", "Windows: curl.exe -fLo javabuildhelper.exe https://github.com/littlejlib/javabuildhelper/releases/latest/download/javabuildhelper.exe",
                 "         .\\javabuildhelper.exe install",
-                "macOS:   curl -fLo /tmp/javabuildhelper https://github.com/littlejlib/javabuildhelper/releases/latest/download/javabuildhelper-macos-universal && chmod +x /tmp/javabuildhelper && /tmp/javabuildhelper install",
+                "macOS:   curl -fLo /tmp/javabuildhelper https://github.com/littlejlib/javabuildhelper/releases/latest/download/javabuildhelper && chmod +x /tmp/javabuildhelper && /tmp/javabuildhelper install",
                 "Linux:   curl -fLo /tmp/javabuildhelper https://github.com/littlejlib/javabuildhelper/releases/latest/download/javabuildhelper-linux-$(uname -m) && chmod +x /tmp/javabuildhelper && /tmp/javabuildhelper install",
                 "Update later with: javabuildhelper update"})
 public class InstallCmd implements Callable<Integer> {
